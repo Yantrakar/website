@@ -1,2 +1,14 @@
 .claude/
 .tmp/
+
+# Non-public working files (drafts, raw test reports). Never deployed, never committed.
+private/
+
+# Python bytecode from running tools/*.py
+__pycache__/
+
+# Azure Static Web Apps release, kept local until the move from GitHub Pages
+tools/azure/
+tools/release.py
+tools/collect_site.sh
+staticwebapp.config.json

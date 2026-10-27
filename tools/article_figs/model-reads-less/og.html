@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- Source of assets/blog/model-reads-less/og.png. Render at 1200x630:
+     chromium --headless=new --hide-scrollbars --window-size=1200,630 --screenshot=og.png og.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Article preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#F3F2EF}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:15px;letter-spacing:.12em;text-transform:uppercase;fill:#4A5056}
+.lab{font-family:"IBM Plex Mono",monospace;font-size:15px;letter-spacing:.08em;text-transform:uppercase;fill:#15181B}
+.sub{font-family:"IBM Plex Mono",monospace;font-size:14px;fill:#4A5056}
+.h{font-family:"Schibsted Grotesk",sans-serif;font-size:58px;fill:#15181B}
+.h2{fill:#4A5056}
+.by{font-family:"Schibsted Grotesk",sans-serif;font-size:18px;fill:#4A5056}
+.big{font-family:"Schibsted Grotesk",sans-serif;font-size:40px;fill:#15181B}
+.box{fill:#FFFFFF;stroke:#15181B;stroke-width:1.5}
+.acc{fill:#FBEBDD;stroke:#B54708;stroke-width:2}
+.ln{stroke:#15181B;fill:none;stroke-width:1.5}
+</style>
+</head>
+<body>
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15181B"/></marker></defs>
+<path d="M66 58 L75 69 L84 58 M75 69 L75 80" fill="none" stroke="#B54708" stroke-width="3.2" stroke-linecap="square"/>
+<text x="98" y="75" style="font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.14em;fill:#15181B">YANTRAKAR</text>
+<text class="mono" x="64" y="205">Field notes · Private AI</text>
+<text class="h" x="64" y="284">Letting a small model</text>
+<text class="h" x="64" y="352">choose what</text>
+<text class="h h2" x="64" y="420">the big one reads.</text>
+<text class="by" x="64" y="560">Sandeep Shelke · Stavanger · October 2026</text>
+
+<rect class="box" x="760" y="96" width="370" height="64" rx="3"/>
+<text class="lab" x="782" y="124">Source code</text>
+<text class="sub" x="782" y="146">about 250,000 tokens</text>
+<line class="ln" x1="945" y1="160" x2="945" y2="196" marker-end="url(#m)"/>
+<rect class="box" x="800" y="198" width="290" height="64" rx="3"/>
+<text class="lab" x="822" y="226">Shortlist</text>
+<text class="sub" x="822" y="248">keywords + embeddings</text>
+<line class="ln" x1="945" y1="262" x2="945" y2="298" marker-end="url(#m)"/>
+<rect class="acc" x="830" y="300" width="230" height="64" rx="3"/>
+<text class="lab" x="852" y="328" style="fill:#B54708">9B picker</text>
+<text class="sub" x="852" y="350">keeps 4 chunks</text>
+<line class="ln" x1="945" y1="364" x2="945" y2="400" marker-end="url(#m)"/>
+<rect class="box" x="850" y="402" width="190" height="64" rx="3"/>
+<text class="lab" x="872" y="430">Big model</text>
+<text class="sub" x="872" y="452">reads about 5,000</text>
+<text class="big" x="760" y="548">12/12</text>
+<text class="sub" x="760" y="572">open-source code</text>
+<text class="big" x="940" y="548">16 → 37</text>
+<text class="sub" x="940" y="572">of 41, private code</text>
+</svg>
+</body>
+</html>

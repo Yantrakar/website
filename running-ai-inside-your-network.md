@@ -162,3 +162,5 @@ If your company wants AI and your data has to stay inside, this is what I would 
 This is the work I do at Yantrakar. Some clients want consulting hours and some want an end-to-end service, and I price the work on what it needs. To talk about your setup, use the [contact form](https://yantrakar.com/running-ai-inside-your-network.html#contact) or find me on [LinkedIn](https://www.linkedin.com/in/sandeepshelke/). More on how I work is on the [Private AI](https://yantrakar.com/private-ai.html) page.
 
 Running models inside also raises a safety question. I wrote about it here: [Self-replication: why the network boundary matters more now](https://yantrakar.com/self-replication-network-boundary.html).
+
+Follow-up, 28 October: I got long-context code questions from 12 minutes to under one by letting smaller models pick what the big one reads, and tested it on a private codebase. [Letting a small model choose what the big one reads](https://yantrakar.com/model-reads-less.html).

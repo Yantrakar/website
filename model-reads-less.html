@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Letting a small model choose what the big one reads · Yantrakar</title>
+<meta name="description" content="On older cards, a question over 250,000 tokens of open-source code took my local model 12 minutes. With smaller models choosing what it reads, it still got 12 of 12 plain-language questions right while reading 48 times fewer tokens. On a private codebase it went from 16 to 37 of 41 correct, with search alone already at 35.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Letting a small model choose what the big one reads · Yantrakar">
+<meta property="og:description" content="On older cards, a question over 250,000 tokens of open-source code took my local model 12 minutes. With smaller models choosing what it reads, it still got 12 of 12 plain-language questions right while reading 48 times fewer tokens. On a private codebase it went from 16 to 37 of 41 correct, with search alone already at 35.">
+<meta property="og:url" content="https://yantrakar.com/model-reads-less.html">
+<link rel="canonical" href="https://yantrakar.com/model-reads-less.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Yantrakar">
+<meta property="og:locale" content="en_GB">
+<meta property="article:published_time" content="2026-10-28T12:00:00+01:00">
+<meta property="article:author" content="https://www.linkedin.com/in/sandeepshelke/">
+<meta property="og:image" content="https://yantrakar.com/assets/blog/model-reads-less/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem("yk-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+<script src="site.js" defer></script>
+<style>
+/* Article page only. Move into styles.css if more articles follow. */
+.art{max-width:860px}
+.art-list{display:grid;gap:.5rem;padding-left:1.25rem;max-width:62ch}
+</style>
+<link rel="alternate" type="text/markdown" href="https://yantrakar.com/model-reads-less.md">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Letting a small model choose what the big one reads", "description": "On older cards, a question over 250,000 tokens of open-source code took my local model 12 minutes. With smaller models choosing what it reads, it still got 12 of 12 plain-language questions right while reading 48 times fewer tokens. On a private codebase it went from 16 to 37 of 41 correct, with search alone already at 35.", "datePublished": "2026-10-28T12:00:00+01:00", "dateModified": "2026-10-28T12:00:00+01:00", "author": {"@type": "Person", "@id": "https://yantrakar.com/about.html#sandeep", "name": "Sandeep Shelke", "url": "https://yantrakar.com/about.html", "sameAs": ["https://www.linkedin.com/in/sandeepshelke/"]}, "publisher": {"@type": "Organization", "@id": "https://yantrakar.com/#org", "name": "Yantrakar AS", "url": "https://yantrakar.com/"}, "image": "https://yantrakar.com/assets/blog/model-reads-less/og.png", "mainEntityOfPage": "https://yantrakar.com/model-reads-less.html"}</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap bar">
+<a class="wordmark" href="/"><svg class="wm-mark" viewBox="0 0 26 26" width="18" height="18" aria-hidden="true" focusable="false"><path d="M2.00 2.00 L13.00 13.00 L24.00 2.00 M13.00 13.00 L13.00 24.00" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg>YANTRAKAR</a>
+<a class="btn btn-primary btn-sm bar-cta" href="#contact">Contact</a>
+<nav class="nav" aria-label="Main">
+<ul>
+<li><a href="robotics.html">Robotics</a></li>
+<li><a href="private-ai.html">Private AI</a></li>
+<li class="nav-optional"><a href="/#products">Products</a></li>
+<li><a href="about.html">About</a></li>
+<li class="nav-contact"><a class="btn btn-primary btn-sm" href="#contact">Contact</a></li>
+</ul>
+</nav>
+<button class="theme-toggle" type="button" data-current="system" hidden><span data-icon="light"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span class="sr-only">Theme: Light</span></span><span data-icon="dark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M20 14.2A8 8 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/></svg><span class="sr-only">Theme: Dark</span></span><span data-icon="system"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></svg><span class="sr-only">Theme: System</span></span></button>
+</div>
+</header>
+<main id="main">
+<!-- article:start -->
+<section class="hero" aria-labelledby="hero-h">
+<div class="wrap">
+<div class="hero-text">
+<p class="eyebrow">FIELD NOTES · PRIVATE AI</p>
+<h1 id="hero-h">Letting a small model choose what the big one reads</h1>
+<p class="lead">In my <a href="running-ai-inside-your-network.html">first article</a> the open problem was long context. My main model can take a whole codebase, but on an older 8 GB card it reads for minutes before it writes a word. These are my notes from three test runs where smaller models on other cards decide what it reads: two on open-source code, and one on a private codebase.</p>
+<p class="mono-line">Sandeep Shelke · Stavanger · <time datetime="2026-10-28T12:00:00+01:00">28 Oct 2026</time></p>
+<nav class="page-index" aria-label="On this page"><span class="pi"><a href="#short">01 In short</a> <span aria-hidden="true">·</span></span> <span class="pi"><a href="#problem">02 Problem</a> <span aria-hidden="true">·</span></span> <span class="pi"><a href="#pipeline">03 Pipeline</a> <span aria-hidden="true">·</span></span> <span class="pi"><a href="#test1">04 Test 1</a> <span aria-hidden="true">·</span></span> <span class="pi"><a href="#test2">05 Test 2</a> <span aria-hidden="true">·</span></span> <span class="pi"><a href="#test3">06 Test 3</a> <span aria-hidden="true">·</span></span> <span class="pi"><a href="#hardware">07 Hardware</a> <span aria-hidden="true">·</span></span> <span class="pi"><a href="#gaps">08 Gaps</a> <span aria-hidden="true">·</span></span> <span class="pi"><a href="#next">09 Next</a></span></nav>
+</div>
+</div>
+</section>
+
+<section class="sec" id="short" aria-labelledby="short-h">
+<div class="wrap stack art">
+<h2 id="short-h">In short</h2>
+
+<ul class="art-list">
+<li>A question over 250,000 tokens of source code took Qwen3.6-35B-A3B about 12 minutes to answer. About 11 of those minutes were spent reading.</li>
+<li>Keyword search and an embedding model now shortlist pieces of the code, and a 9B model picks the 4 that matter. The big model reads about 5,000 tokens instead of 250,000.</li>
+<li>On 12 plain-language questions it got 12 of 12 right, the same as reading everything, with 48 times fewer tokens. About 2.3 minutes per question as run, and I estimate about 52 seconds with a prebuilt index.</li>
+<li>On a private, mostly C++ codebase across 10 repositories, 41 questions: the existing code-search tool led to 16 correct answers, the combined shortlist with the 9B picker to 37. Search alone, reading four times as much, scored 35, so how much of the gain comes from the picker is not settled yet.</li>
+<li>No single search method won both open-source tests. Keywords catch exact names, the embedding model catches different wording, and the picker turns a long shortlist into a short one.</li>
+</ul>
+
+</div>
+</section>
+
+<section class="sec" id="problem" aria-labelledby="problem-h">
+<div class="wrap stack art">
+<h2 id="problem-h">The problem</h2>
+
+<p class="prose">The test corpus is open-source code: Redis 7.2.4 and Caddy, about 250,000 tokens. Qwen3.6-35B-A3B writes every answer, on one older 8 GB card with its expert layers in main memory. Reading the whole corpus before each answer takes about 11 minutes, and the answer arrives after about 12.</p>
+
+<p class="prose">The other models on the cluster sat idle while that happened. The question was simple: can they cut that time, without losing accuracy, by having the big model read less?</p>
+
+</div>
+</section>
+
+<section class="sec" id="pipeline" aria-labelledby="pipeline-h">
+<div class="wrap stack art">
+<h2 id="pipeline-h">The pipeline</h2>
+
+<figure class="fig">
+<div class="fig-head"><span class="fig-no">FIG. 01</span><span class="fig-title">SMALL MODELS CHOOSE, THE BIG MODEL READS</span></div>
+<div class="fig-body fig-scroll">
+<svg viewBox="0 0 900 300" style="min-width:680px;max-width:920px" role="img" aria-labelledby="f11-t f11-d" xmlns="http://www.w3.org/2000/svg">
+<title id="f11-t">Retrieval pipeline in front of the big model</title>
+<desc id="f11-d">About 250 thousand tokens of source code are split into about 208 chunks. Keyword search and an embedding model shortlist 16 or 24 chunks. Clef-Flash 9B asks one yes or no question per chunk and keeps 4. Qwen3.6-35B-A3B reads about 5 thousand tokens and answers. Everything runs inside the network.</desc>
+<defs><marker id="f11-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink-2)"/></marker></defs>
+<rect class="frame" x="8" y="8" width="884" height="284" rx="4"/>
+<text class="lbl-mono" x="24" y="32">Inside the network · older cards</text>
+<rect class="box" x="24" y="112" width="128" height="76" rx="2"/>
+<text class="lbl" x="88" y="144" text-anchor="middle">Source code</text>
+<text class="sub" x="88" y="166" text-anchor="middle">~250k tokens</text>
+<rect class="box" x="186" y="112" width="128" height="76" rx="2"/>
+<text class="lbl" x="250" y="144" text-anchor="middle">Chunks</text>
+<text class="sub" x="250" y="166" text-anchor="middle">~208 × 1.4k</text>
+<rect class="box" x="352" y="56" width="160" height="70" rx="2"/>
+<text class="lbl" x="432" y="86" text-anchor="middle">Keywords (BM25)</text>
+<text class="sub" x="432" y="108" text-anchor="middle">CPU · 0.1 s</text>
+<rect class="box" x="352" y="174" width="160" height="70" rx="2"/>
+<text class="lbl" x="432" y="204" text-anchor="middle">Embedding 0.6B</text>
+<text class="sub" x="432" y="226" text-anchor="middle">11 ms/query, indexed</text>
+<rect class="box-accent" x="560" y="108" width="150" height="84" rx="2"/>
+<text class="lbl" x="635" y="140" text-anchor="middle">Clef-Flash 9B</text>
+<text class="sub" x="635" y="162" text-anchor="middle">yes/no per chunk</text>
+<text class="sub" x="635" y="180" text-anchor="middle">keeps 4</text>
+<rect class="box" x="746" y="108" width="132" height="84" rx="2"/>
+<text class="lbl" x="812" y="140" text-anchor="middle">Qwen3.6-35B</text>
+<text class="sub" x="812" y="162" text-anchor="middle">reads ~5k tokens</text>
+<text class="sub" x="812" y="180" text-anchor="middle">and answers</text>
+<g class="ln" stroke-width="1.5">
+<line x1="152" y1="150" x2="184" y2="150" marker-end="url(#f11-a)"/>
+<path d="M314 150 H332 V91 H350" marker-end="url(#f11-a)"/>
+<path d="M314 150 H332 V209 H350" marker-end="url(#f11-a)"/>
+<path d="M512 91 H536 V150 H558" marker-end="url(#f11-a)"/>
+<path d="M512 209 H536 V150" />
+<line x1="710" y1="150" x2="744" y2="150" marker-end="url(#f11-a)"/>
+</g>
+<text class="lbl-mono" x="432" y="154" text-anchor="middle">shortlist 16 or 24</text>
+<text class="lbl-mono acc-raw" x="716" y="140">4</text>
+<text class="lbl-mono" x="24" y="276">250,000 tokens in · about 5,000 read by the big model</text>
+</svg>
+<figcaption>Keyword search and an embedding model shortlist chunks of code. A 9B model asks one yes/no question per chunk and keeps the top 4. Only those reach the big model.</figcaption>
+</div>
+</figure>
+
+<ol class="steps">
+<li><div>The source is split into chunks of about 1,400 tokens, on line boundaries with an 8-line overlap. That gives about 208 chunks.</div></li>
+<li><div>A shortlist comes from keyword search (BM25, on the CPU, 0.1 seconds), from the embedding model, or from both merged by reciprocal-rank fusion.</div></li>
+<li><div>Clef-Flash 9B asks one question per shortlisted chunk: does this code define or return something the question needs? It keeps the 4 chunks with the highest probability. This takes about 17 seconds.</div></li>
+<li><div>Qwen answers from those 4 chunks, about 5,400 tokens, with the same system prompt, judge, seed and output limit as the full-context run.</div></li>
+</ol>
+
+<p class="prose">Clef's probabilities were low and poorly calibrated: the top chunk was often below 0.1. Its ranking was useful, so I keep the top 4 rather than using a threshold.</p>
+
+</div>
+</section>
+
+<section class="sec" id="test1" aria-labelledby="test1-h">
+<div class="wrap stack art">
+<h2 id="test1-h">Test 1: exact names</h2>
+
+<p class="prose">The first set had 24 questions about facts I planted in the code. Each planted fact carried a unique tag, so keyword search worked almost like grep.</p>
+
+<figure class="fig">
+<div class="fig-head"><span class="fig-no">TABLE</span><span class="fig-title">TEST 1, 24 QUESTIONS WITH EXACT NAMES</span></div>
+<div class="fig-body">
+<table class="dtable">
+<caption class="sr-only">Test 1, 24 questions with exact names</caption>
+<thead><tr><th scope="col">Pipeline</th><th scope="col">Correct</th><th scope="col">Big-model tokens</th><th scope="col">Per question</th></tr></thead>
+<tbody>
+<tr><td data-label="Pipeline">Reads all 250k</td><td data-label="Correct">21/24</td><td data-label="Big-model tokens">250,000</td><td data-label="Per question">12.1 min</td></tr>
+<tr class="hl"><td data-label="Pipeline">Keywords → Clef</td><td data-label="Correct">24/24</td><td data-label="Big-model tokens">5,405</td><td data-label="Per question">54 s</td></tr>
+<tr><td data-label="Pipeline">Keywords, top 4, no Clef</td><td data-label="Correct">21/24</td><td data-label="Big-model tokens">5,271</td><td data-label="Per question">37 s</td></tr>
+<tr><td data-label="Pipeline">Keywords, top 16, no Clef</td><td data-label="Correct">24/24</td><td data-label="Big-model tokens">21,010</td><td data-label="Per question">59 s</td></tr>
+<tr><td data-label="Pipeline">Hybrid → Clef</td><td data-label="Correct">18/24</td><td data-label="Big-model tokens">5,400</td><td data-label="Per question">143 s</td></tr>
+<tr><td data-label="Pipeline">Hybrid, top 4, no Clef</td><td data-label="Correct">12/24</td><td data-label="Big-model tokens">5,382</td><td data-label="Per question">123 s</td></tr>
+<tr><td data-label="Pipeline">Embedding → Clef</td><td data-label="Correct">8/24</td><td data-label="Big-model tokens">5,398</td><td data-label="Per question">134 s</td></tr>
+<tr><td data-label="Pipeline">Embedding, top 4, no Clef</td><td data-label="Correct">6/24</td><td data-label="Big-model tokens">5,300</td><td data-label="Per question">120 s</td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+
+<ul class="art-list">
+<li>Reading everything missed 3 questions: two answers came back as code-fenced JSON and one never finished. With a short context, those failures went away.</li>
+<li>At the same 4-chunk budget, Clef raised keywords from 21 to 24, hybrid from 12 to 18 and embedding from 6 to 8. It cannot add a chunk the shortlist missed.</li>
+<li>Giving the big model all 16 keyword chunks also scored 24/24. What Clef bought there was 4 times fewer big-model tokens: with 4 chunks the big model's run took 37 seconds per question (the top-4 run without Clef), against 59 with all 16.</li>
+<li>The embedding model found the right chunks in only 6 of 24 cases. For exact identifiers it was the wrong tool.</li>
+</ul>
+
+</div>
+</section>
+
+<section class="sec" id="test2" aria-labelledby="test2-h">
+<div class="wrap stack art">
+<h2 id="test2-h">Test 2: plain words</h2>
+
+<p class="prose">The planted tags favoured keyword search, so the second set removed them. It had 12 real facts that already exist in the unmodified Redis and Caddy source, asked in plain words, for example "how many parallel clients does the Redis benchmark tool open by default?" (50) and "after how many MB does Caddy's file logger rotate?" (100). Each answer line appears exactly once in the corpus. A closed-book run, with no code at all, checks that the model is not answering from memory.</p>
+
+<figure class="fig">
+<div class="fig-head"><span class="fig-no">TABLE</span><span class="fig-title">TEST 2, 12 PLAIN-LANGUAGE QUESTIONS</span></div>
+<div class="fig-body">
+<table class="dtable">
+<caption class="sr-only">Test 2, 12 plain-language questions</caption>
+<thead><tr><th scope="col">Pipeline</th><th scope="col">Correct</th><th scope="col">Big-model tokens</th><th scope="col">Per question</th></tr></thead>
+<tbody>
+<tr><td data-label="Pipeline">Reads all 250k</td><td data-label="Correct">12/12</td><td data-label="Big-model tokens">249,922</td><td data-label="Per question">11.6 min</td></tr>
+<tr><td data-label="Pipeline">Closed book, no code</td><td data-label="Correct">0/12</td><td data-label="Big-model tokens">132</td><td data-label="Per question">23 s</td></tr>
+<tr><td data-label="Pipeline">Keywords → Clef</td><td data-label="Correct">9/12</td><td data-label="Big-model tokens">5,117</td><td data-label="Per question">42 s</td></tr>
+<tr><td data-label="Pipeline">Embedding → Clef</td><td data-label="Correct">10/12</td><td data-label="Big-model tokens">5,186</td><td data-label="Per question">2.2 min (47 s indexed)</td></tr>
+<tr><td data-label="Pipeline">Hybrid, 16 → Clef</td><td data-label="Correct">11/12</td><td data-label="Big-model tokens">5,280</td><td data-label="Per question">2.1 min (42 s indexed)</td></tr>
+<tr><td data-label="Pipeline">Hybrid, top 16, no Clef</td><td data-label="Correct">11/12</td><td data-label="Big-model tokens">19,962</td><td data-label="Per question">2.3 min</td></tr>
+<tr class="hl"><td data-label="Pipeline">Hybrid, 24 → Clef → 4</td><td data-label="Correct">12/12</td><td data-label="Big-model tokens">5,244</td><td data-label="Per question">2.3 min (52 s indexed)</td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+
+<ul class="art-list">
+<li>The hybrid shortlist of 24, cut to 4 by Clef, matched reading everything: 12 of 12, with 48 times fewer tokens for the big model.</li>
+<li>Keywords failed when the question used other words than the code: "rotate … MB" against <code>RollSizeMB</code>, and "DNS lookups cache" against <code>maxCacheEntries</code>. The embedding model caught those.</li>
+<li>Clef lifted the DNS-cache answer from rank 17, which the 16-chunk run without Clef missed.</li>
+<li>Closed book scored 0 of 12 because the model said it did not know every time, so the correct answers most likely came from the code it was given.</li>
+</ul>
+
+<figure class="fig">
+<div class="fig-head"><span class="fig-no">FIG. 02</span><span class="fig-title">TIME PER QUESTION, TEST 2</span></div>
+<div class="fig-body fig-scroll">
+<svg viewBox="0 0 900 250" style="min-width:680px;max-width:920px" role="img" aria-labelledby="f12-t f12-d" xmlns="http://www.w3.org/2000/svg">
+<title id="f12-t">Time per question in test 2</title>
+<desc id="f12-d">Reading all 250 thousand tokens: 11.6 minutes per question. Hybrid shortlist of 24 cut to 4 by Clef, as run: 2.3 minutes. The same with a prebuilt index, estimated and not run: about 52 seconds. The two measured runs both answered 12 of 12 correctly.</desc>
+<text class="lbl" x="24" y="48">Reads all 250k</text>
+<text class="sub" x="24" y="68">249,922 tokens</text>
+<rect class="box" x="300" y="30" width="522" height="40" rx="2"/>
+<text class="lbl-mono" x="832" y="55">11.6 min</text>
+<text class="lbl" x="24" y="118">Hybrid 24 → Clef → 4</text>
+<text class="sub" x="24" y="138">5,244 tokens, as run</text>
+<rect class="box" x="300" y="100" width="104" height="40" rx="2"/>
+<text class="lbl-mono" x="414" y="125">2.3 min</text>
+<text class="lbl" x="24" y="188">Same, prebuilt index</text>
+<text class="sub" x="24" y="208">estimated</text>
+<rect class="box-accent" x="300" y="170" width="39" height="40" rx="2" stroke-dasharray="5 4"/>
+<text class="lbl-mono" x="349" y="195">~52 s</text>
+<line class="ln-muted" x1="300" y1="20" x2="300" y2="222"/>
+<text class="lbl-mono" x="300" y="242">0</text>
+<text class="lbl-mono" x="750" y="242" text-anchor="middle">10 min</text>
+<line class="ln-muted" x1="750" y1="216" x2="750" y2="224"/>
+</svg>
+<figcaption>Bars drawn to scale. The two measured runs both got 12 of 12. The third bar is an estimate, not a run: the 85-second corpus embedding is replaced by the measured 11 ms query embedding.</figcaption>
+</div>
+</figure>
+
+</div>
+</section>
+
+<section class="sec" id="test3" aria-labelledby="test3-h">
+<div class="wrap stack art">
+<h2 id="test3-h">Test 3: private code</h2>
+
+<p class="prose">Tests 1 and 2 ran on open-source code. The third ran on a private, mostly C++ codebase across 10 repositories: about 178 million characters of indexed text, which I estimate at tens of millions of tokens. That is far beyond the model's 262,000-token context, so there is no read-everything baseline here. This test is about better answers, not speed.</p>
+
+<p class="prose">Each of the 41 questions asks for one number that is set in exactly one place in the code, in plain words with no code identifiers. Qwen wrote the questions, and 17 drafts were rejected, 15 of them because they named an identifier. A made-up question of the same kind, not one of the 41: "How long does the service wait for a reply before it gives up?"</p>
+
+<p class="prose">The answering model and the shortlist sizes are the same as in test 2. The shortlist merges three sources: the existing code-search tool (the Zoekt and Universal Ctags indexer from my first article), keyword search and the embedding model.</p>
+
+<figure class="fig">
+<div class="fig-head"><span class="fig-no">TABLE</span><span class="fig-title">TEST 3, 41 QUESTIONS ON PRIVATE CODE</span></div>
+<div class="fig-body">
+<table class="dtable">
+<caption class="sr-only">Test 3, 41 questions on private code</caption>
+<thead><tr><th scope="col">Pipeline</th><th scope="col">Correct</th><th scope="col">Big-model tokens</th><th scope="col">Per question</th></tr></thead>
+<tbody>
+<tr><td data-label="Pipeline">Existing tool, top 4</td><td data-label="Correct">16/41</td><td data-label="Big-model tokens">4,600</td><td data-label="Per question">39 s</td></tr>
+<tr><td data-label="Pipeline">Combined search, top 16, no Clef</td><td data-label="Correct">35/41</td><td data-label="Big-model tokens">17,400</td><td data-label="Per question">65 s</td></tr>
+<tr class="hl"><td data-label="Pipeline">Combined search, 24 → Clef → 4</td><td data-label="Correct">37/41</td><td data-label="Big-model tokens">4,400</td><td data-label="Per question">57 s</td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+
+<ul class="art-list">
+<li>With the existing tool's top 4, the model gave 16 correct answers, declined 23 times because the code it got did not hold the answer, and got 2 wrong.</li>
+<li>The combined shortlist cut to 4 by Clef gave 37 correct, 3 declined and 1 wrong.</li>
+<li>Search alone, top 16, scored 35 while the big model read four times as much. Clef got 2 more right and none fewer, but 2 of 41 with one run per question is close to noise.</li>
+<li>The existing tool failed with a Zoekt error on one question, which was scored as an empty result.</li>
+<li>Building the embedding index once took 244 minutes on one of the older cards.</li>
+</ul>
+
+</div>
+</section>
+
+<section class="sec" id="hardware" aria-labelledby="hardware-h">
+<div class="wrap stack art">
+<h2 id="hardware-h">What it means for the hardware</h2>
+
+<ul class="art-list">
+<li>In test 2 the big model's own stage took about 28 seconds per question (27.6 s measured) instead of 11.6 minutes. Most of the rest of the 2.3 minutes is the embedding (85 s without an index) and Clef (about 17 s). Clef and the embedding model run on cards of their own.</li>
+<li>The embedding model costs about 85 seconds per question when it embeds the whole corpus each time. With an index built once, a query embedding takes 11 ms, so that cost disappears.</li>
+<li>The freed time on the big card is throughput: more questions, or other work, on the same hardware.</li>
+</ul>
+
+</div>
+</section>
+
+<section class="sec" id="gaps" aria-labelledby="gaps-h">
+<div class="wrap stack art">
+<h2 id="gaps-h">What I do not have yet</h2>
+
+<ul class="art-list">
+<li>One run per question, and small sets: 24, 12 and 41 questions.</li>
+<li>The best pipeline is not the same in both tests. In test 1 the hybrid shortlist used 16 chunks and scored 18/24; the 24-chunk hybrid that won test 2 has not been run on test 1 yet.</li>
+<li>The indexed times are derived from measured stage times, not measured end to end.</li>
+<li>Some answers also appear in doc comments, so a few questions are easier than they look.</li>
+<li>Tests 1 and 2 are open-source code; test 3 is one private codebase.</li>
+<li>Test 3 only asks for single numbers set in one place. Answers spread across files, design questions and call chains are not tested.</li>
+<li>Test 3 has no read-everything baseline, so it says nothing about speed.</li>
+<li>In test 3, Qwen wrote the questions and also answered them, which could favour retrieval.</li>
+<li>In test 3, whether the gain comes from the picker or from better search is not settled: 37 against 35. That test is next.</li>
+</ul>
+
+</div>
+</section>
+
+<section class="sec" id="next" aria-labelledby="next-h">
+<div class="wrap stack art">
+<h2 id="next-h">Where I would go from here</h2>
+
+<ol class="steps">
+<li><div>Shortlist with both keywords and an embedding model, because each misses what the other catches.</div></li>
+<li><div>Let a small model pick the few chunks that matter, and use its ranking rather than a threshold.</div></li>
+<li><div>Build the embedding index once, so only the question is embedded at answer time.</div></li>
+<li><div>Keep a closed-book run in every test, to see whether the answer came from the code or from memory.</div></li>
+<li><div>Put the small models on their own cards, so the big one only writes.</div></li>
+</ol>
+
+<p class="prose">This is the work I do at Yantrakar: AI that runs inside a company's own network, sized on real use. To talk about your setup, use the <a href="#contact">contact form</a> or find me on <a href="https://www.linkedin.com/in/sandeepshelke/" rel="noopener">LinkedIn</a>. The setup itself is described in <a href="running-ai-inside-your-network.html">Running AI inside your own network</a>.</p>
+
+</div>
+</section>
+<!-- article:end -->
+
+<section class="sec contact" id="contact" aria-labelledby="contact-h">
+<div class="wrap">
+<div class="contact-grid">
+<div class="contact-copy">
+<h2 id="contact-h">Contact</h2>
+<p class="lead">Tell me which data and which work you have in mind.</p>
+<p>Stavanger, Norway</p>
+<p>Remote across EU and India time zones, on-site when needed</p>
+<ul class="plain">
+<li><a href="https://www.linkedin.com/in/sandeepshelke/" rel="noopener">LinkedIn: Sandeep Shelke</a></li>
+<li><a href="https://www.linkedin.com/company/yantrakar/" rel="noopener">LinkedIn: Yantrakar</a></li>
+</ul>
+</div>
+<div class="panel form-panel">
+<form id="contact-form" class="form" action="https://crm.zoho.eu/crm/WebToLeadForm" method="POST" accept-charset="UTF-8">
+<input type="text" style="display:none;" name="xnQsjsdp" value="d9441e56bd94ff751dd7efc44488b5497076b54b8f87b884ffd003ad404ba964">
+<input type="hidden" name="zc_gad" id="zc_gad" value="">
+<input type="text" style="display:none;" name="xmIwtLD" value="6f4bab59505a5b70841eff69fe4ff543896f9afd763da1b713dc5e503f851951000c81bca8b27aaf64baa5543cf4a5b8">
+<input type="text" style="display:none;" name="actionType" value="TGVhZHM=">
+<input type="text" style="display:none;" name="returnURL" value="https://yantrakar.com/thanks.html">
+<input type="text" style="display:none;" name="aG9uZXlwb3Q" value="" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="row">
+<div class="field">
+<label for="first-name">First name</label>
+<input id="first-name" name="First Name" type="text" maxlength="40" autocomplete="given-name">
+</div>
+<div class="field">
+<label for="last-name">Last name <span class="req">(required)</span></label>
+<input id="last-name" name="Last Name" type="text" maxlength="80" autocomplete="family-name" required>
+</div>
+</div>
+<div class="field">
+<label for="email">Email <span class="req">(required)</span></label>
+<input id="email" name="Email" type="email" maxlength="100" autocomplete="email" required>
+</div>
+<div class="field">
+<label for="message">What would you like AI to work on? <span class="req">(required)</span></label>
+<textarea id="message" name="Description" rows="5" required></textarea>
+</div>
+<div class="form-actions">
+<button class="btn btn-primary" type="submit">Send →</button>
+</div>
+<p class="form-note">I read every message myself and reply within 24 hours. Your details are used only to reply to this message.</p>
+</form>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="site-footer">
+<div class="wrap foot">
+<p>© 2026 Yantrakar AS · Stavanger, Norway</p>
+<nav aria-label="Footer">
+<ul>
+<li><a href="robotics.html">Robotics</a></li>
+<li><a href="private-ai.html">Private AI</a></li>
+<li><a href="/#products">Products</a></li>
+<li><a href="about.html">About</a></li>
+<li><a href="https://www.linkedin.com/company/yantrakar/" rel="noopener">LinkedIn</a></li>
+<li><a href="#top">Back to top ↑</a></li>
+</ul>
+</nav>
+</div>
+</footer>
+</body>
+</html>
