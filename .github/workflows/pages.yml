@@ -36,6 +36,8 @@ jobs:
           mkdir _site
           cp *.html styles.css site.js favicon.svg favicon-32.png apple-touch-icon.png robots.txt sitemap.xml CNAME llms.txt running-ai-inside-your-network.md self-replication-network-boundary.md model-reads-less.md _site/
           rsync -a --exclude='*.md' assets _site/
+          # The deployed version: the commit and build time, read by the tracker to compare with main
+          printf '{"commit": "%s", "built": "%s"}\n' "$GITHUB_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > _site/version.json
       - name: Configure Pages
         uses: actions/configure-pages@v6
       - name: Upload artifact
