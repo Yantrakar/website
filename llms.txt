@@ -14,6 +14,7 @@
 - [Running AI inside your own network: what I see so far](https://yantrakar.com/running-ai-inside-your-network.md) (21 Oct 2026): what I run on older GPUs, what does not work yet, and where I would start. Markdown with Mermaid diagrams. HTML version: https://yantrakar.com/running-ai-inside-your-network.html
 - [Self-replication: why the network boundary matters more now](https://yantrakar.com/self-replication-network-boundary.md) (21 Oct 2026): what I take from Anthropic's self-replication research and where I would break the chain. Markdown with Mermaid diagrams. HTML version: https://yantrakar.com/self-replication-network-boundary.html
 - [Letting a small model choose what the big one reads](https://yantrakar.com/model-reads-less.md) (28 Oct 2026): keyword search, an embedding model and a 9B picker choose what the big model reads; three tests with tables (two on open-source code, one on a private codebase). Markdown with a Mermaid diagram. HTML version: https://yantrakar.com/model-reads-less.html
+- [CVE-2026-98432: what I run until the fixed kernel ships](https://yantrakar.com/cve-2026-98432-workaround.md) (31 Oct 2026): the Linux IPv4 TCP use-after-free, why Ubuntu hosts cannot patch yet, and the one nft rule I run meanwhile, with the systemd unit, a read-only exposure check and the namespace test. Markdown with Mermaid diagrams. HTML version: https://yantrakar.com/cve-2026-98432-workaround.html
 
 ## Open source
 
