@@ -223,7 +223,8 @@
 <h2 id="notes-h">Before you start</h2>
 </div>
 <div class="split-fig stack">
-<p class="prose">Tuning is ongoing. In a test in October 2026, I made 120 mixed runs with long inputs, from 100,000 to 250,000 tokens. A cache kept building up and bloated the system. I found a way to recover from it, and I am now looking for a way to avoid it.</p>
+<p class="prose">What works so far: when a small model chooses which code the big one reads, 12 plain-language questions over 250,000 tokens of open-source code got 12 of 12 right, the same as reading everything, in about 2 minutes instead of 12. On a private codebase, correct answers went from 16 to 37 of 41, with search alone already at 35. Details in <a href="model-reads-less.html">Letting a small model choose what the big one reads</a>.</p>
+<p class="prose">Tuning is still ongoing. In a test in October 2026, I made 120 mixed runs with long inputs, from 100,000 to 250,000 tokens. A cache kept building up and bloated the system. I found a way to recover from it, and I am now looking for a way to avoid it.</p>
 <p class="prose">Everyday interactive use needs capable hardware, so I would not judge the idea on a laptop test. Some work runs well on modest hardware, such as the two first use cases below.</p>
 </div>
 </div>
@@ -245,7 +246,7 @@
 <p>Walking through old code with a local indexer, especially when the code cannot be disclosed.</p>
 </div>
 </div>
-<p class="footnote">More detail in my field notes: <a href="running-ai-inside-your-network.html">Running AI inside your own network: what I see so far</a> and <a href="self-replication-network-boundary.html">Self-replication: why the network boundary matters more now</a>.</p>
+<p class="footnote">More detail in my field notes: <a href="running-ai-inside-your-network.html">Running AI inside your own network: what I see so far</a>, <a href="model-reads-less.html">Letting a small model choose what the big one reads</a> and <a href="self-replication-network-boundary.html">Self-replication: why the network boundary matters more now</a>.</p>
 </div>
 </figure>
 </div>
@@ -259,6 +260,7 @@
 <div class="service"><h3>Deployment</h3><p>Open-weight models and tools running on your hardware, automated with Ansible, with Nix where it helps.</p></div>
 <div class="service"><h3>Code and document indexing</h3><p>Local search and questions over codebases and documents that cannot be disclosed.</p></div>
 </div>
+<p class="prose">For IT providers: if you manage IT for other companies and want to offer private AI, I can do this work for your customers, alongside your team.</p>
 </div>
 </section>
 <section class="sec contact" id="contact" aria-labelledby="contact-h">
