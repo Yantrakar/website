@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fill the Products section of the site from GitHub.
 
-Public repos in the org that carry the topic set in products.json are picked
+Public repos of the owner that carry the topic set in products.json are picked
 up automatically: description, homepage and latest release. Entries in
 products.json add or override fields, and can list products that are not
 public repos (yet). An entry with "tagline_from" takes its text from that
@@ -111,13 +111,13 @@ def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
-def tagged_repos(org: str, topic: str) -> dict[str, dict]:
+def tagged_repos(owner: str, topic: str) -> dict[str, dict]:
     repos, page = {}, 1
     while True:
-        batch = gh(f"/orgs/{org}/repos?type=public&per_page=100&page={page}") or []
+        batch = gh(f"/users/{owner}/repos?type=public&per_page=100&page={page}") or []
         for r in batch:
             if topic in (r.get("topics") or []) and not r.get("archived"):
-                rel = gh(f"/repos/{org}/{r['name']}/releases/latest")
+                rel = gh(f"/repos/{owner}/{r['name']}/releases/latest")
                 r["_release"] = rel
                 repos[r["name"]] = r
         if len(batch) < 100:
@@ -193,7 +193,7 @@ def render(items: list[dict]) -> str:
 def main() -> int:
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
     try:
-        repos = tagged_repos(cfg["org"], cfg["topic"])
+        repos = tagged_repos(cfg["owner"], cfg["topic"])
     except Exception as exc:  # network, rate limit, ...
         print(f"products: GitHub not reachable ({exc}); leaving pages unchanged", file=sys.stderr)
         return 0

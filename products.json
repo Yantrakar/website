@@ -1,6 +1,6 @@
 {
-  "_readme": "Products shown on the site. Public repos in the GitHub org tagged with `topic` are picked up automatically (description, homepage, latest release). Entries below add or override fields for a repo of the same name, and can add products that are not public repos yet. Order here wins; auto-found repos not listed come after, newest first. An entry with tagline_from takes its text from that live site (meta description, og:description, or the lead paragraph); text/lang are the fallback if the site can't be reached.",
-  "org": "Yantrakar",
+  "_readme": "Products shown on the site. Public repos of the GitHub owner tagged with `topic` are picked up automatically (description, homepage, latest release). Entries below add or override fields for a repo of the same name, and can add products that are not public repos yet. Order here wins; auto-found repos not listed come after, newest first. An entry with tagline_from takes its text from that live site (meta description, og:description, or the lead paragraph); text/lang are the fallback if the site can't be reached.",
+  "owner": "sandeepshelke",
   "topic": "yantrakar-product",
   "products": [
     {
@@ -16,11 +16,11 @@
         },
         {
           "label": "Docs",
-          "url": "https://github.com/Yantrakar/gitpro/blob/main/docs/guide.md"
+          "url": "https://github.com/sandeepshelke/gitpro/blob/main/docs/guide.md"
         },
         {
           "label": "GitHub",
-          "url": "https://github.com/Yantrakar/gitpro"
+          "url": "https://github.com/sandeepshelke/gitpro"
         },
         {
           "label": "PyPI",
@@ -37,7 +37,7 @@
       "links": [
         {
           "label": "GitHub",
-          "url": "https://github.com/Yantrakar/releasepro"
+          "url": "https://github.com/sandeepshelke/releasepro"
         },
         {
           "label": "PyPI",
@@ -54,7 +54,7 @@
       "links": [
         {
           "label": "GitHub",
-          "url": "https://github.com/Yantrakar/llmpro"
+          "url": "https://github.com/sandeepshelke/llmpro"
         },
         {
           "label": "PyPI",
